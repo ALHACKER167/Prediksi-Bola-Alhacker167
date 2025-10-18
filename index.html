@@ -527,6 +527,63 @@
             font-size: 12px;
             line-height: 1.4;
         }
+
+        /* Styling tambahan untuk menu konversi skor */
+        .conversion-container {
+            margin: 0 auto;
+            text-align: center;
+            width: 100%;
+            max-width: 800px;
+            padding: 15px;
+            background-color: rgba(28, 28, 28, 0.9);
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
+            box-sizing: border-box;
+        }
+
+        .conversion-container textarea {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid #00bfff;
+            border-radius: 5px;
+            font-size: 14px;
+            min-height: 200px;
+            background-color: #333;
+            color: white;
+            box-sizing: border-box;
+            resize: vertical;
+        }
+
+        .conversion-container button {
+            padding: 8px 16px;
+            background-color: #00bfff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            margin: 5px;
+            transition: background-color 0.3s;
+        }
+
+        .conversion-container button:hover {
+            background-color: #008fb3;
+        }
+
+        .conversion-result {
+            margin-top: 20px;
+            text-align: left;
+            color: #00bfff;
+            max-height: 500px;
+            overflow-y: auto;
+            padding: 15px;
+            background-color: rgba(0, 0, 0, 0.7);
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
+            box-sizing: border-box;
+            white-space: pre-wrap;
+        }
     </style>
 </head>
 <body>
@@ -540,6 +597,8 @@
                 <li><a href="#" class="menu-item" onclick="showSection('dashboard')"><i class="fas fa-tachometer-alt"></i> <span>Dashboard</span></a></li>
                 <li><a href="#" class="menu-item" onclick="showSection('prediksiBola')"><i class="fas fa-futbol"></i> <span>Prediksi Bola</span></a></li>
                 <li><a href="#" class="menu-item" onclick="showSection('pengisianTeks')"><i class="fas fa-edit"></i> <span>Pengisian Teks</span></a></li>
+                <!-- Menu baru untuk konversi skor -->
+                <li><a href="#" class="menu-item" onclick="showSection('konversiSkor')"><i class="fas fa-exchange-alt"></i> <span>Konversi Skor</span></a></li>
             </ul>
         </nav>
     </div>
@@ -589,6 +648,29 @@ Liga Spanyol
             </div>
             <button class="copy-btn" onclick="copyToClipboard()">Salin Hasil</button>
             <div id="output" class="output"></div>
+        </section>
+
+        <!-- Bagian Konversi Skor (Menu Baru) -->
+        <section id="konversiSkor" class="section" style="display:none;">
+            <h2>Konversi Tanda Skor</h2>
+            <p>Ubah tanda "-" menjadi ":" pada skor pertandingan sepak bola.</p>
+            
+            <div class="conversion-container">
+                <label for="inputSkor" style="color:white; display:block; margin-bottom:10px;">Masukkan Data Pertandingan:</label>
+                <textarea id="inputSkor" placeholder="Contoh format:
+FRANCE LIGUE 2
+
+07/12 02:00 WIB [3] Lorient VS [16] Troyes 1 – 0
+
+07/12 02:00 WIB [18] FC Martigues VS [6] Guingamp 1 – 2
+
+07/12 02:00 WIB [12] Rodez Aveyron VS [9] Pau FC 1 – 0"></textarea><br>
+                <button onclick="konversiSkor()">Konversi Skor</button>
+                <button onclick="copyConvertedResult()">Salin Hasil</button>
+                <button onclick="clearConversion()">Hapus</button>
+            </div>
+            
+            <div id="hasilKonversi" class="conversion-result"></div>
         </section>
     </div>
 
@@ -943,6 +1025,48 @@ ${tableContent}`;
             } else {
                 alert("Tidak ada hasil untuk disalin.");
             }
+        }
+
+        // Fungsi untuk mengkonversi tanda skor
+        function konversiSkor() {
+            let input = document.getElementById("inputSkor").value.trim();
+            if (input === "") {
+                alert("Harap masukkan data pertandingan!");
+                return;
+            }
+            
+            // Mengganti semua tanda "-" dengan ":" pada skor
+            // Pola regex: mencari angka, spasi, -, spasi, angka
+            let hasil = input.replace(/(\d+)\s*–\s*(\d+)/g, "$1 : $2");
+            
+            document.getElementById("hasilKonversi").textContent = hasil;
+        }
+
+        // Fungsi untuk menyalin hasil konversi
+        function copyConvertedResult() {
+            let hasil = document.getElementById("hasilKonversi").textContent;
+            if (hasil && hasil.trim() !== "") {
+                navigator.clipboard.writeText(hasil).then(function() {
+                    alert("Hasil konversi berhasil disalin!");
+                }, function() {
+                    // Fallback untuk browser lama
+                    var textarea = document.createElement('textarea');
+                    textarea.value = hasil;
+                    document.body.appendChild(textarea);
+                    textarea.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(textarea);
+                    alert("Hasil konversi berhasil disalin!");
+                });
+            } else {
+                alert("Tidak ada hasil untuk disalin.");
+            }
+        }
+
+        // Fungsi untuk menghapus input dan hasil
+        function clearConversion() {
+            document.getElementById("inputSkor").value = "";
+            document.getElementById("hasilKonversi").textContent = "";
         }
 
         // Inisialisasi efek salju
